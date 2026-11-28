@@ -167,6 +167,7 @@ Read Commited
 Repeatable Read
 Serializable
 
+<br>
 
 2. What are dirty reads, non-repeatable reads, and phantom reads?
 
@@ -174,12 +175,13 @@ Serializable
 - Non-repeatable read — A reads the same row twice and sees a different value because B committed an update between the reads.
 - Phantom read — A repeats a query for pending orders and sees a new matching row because B committed an insert.
 
+<br>
 
 3. What is a lost update? How can you prevent it?
 
 Two transactions read a counter of 10, then both write 11. One increment is lost. Use an atomic update like `SET value = value + 1`, lock the row before reading it, or check a version column and retry if the update affects zero rows.
 
-
+<br>
 
 4. What is MVCC? How does it work?
 
@@ -193,35 +195,45 @@ Optimistic: read a row and its version, then update only if the version still ma
 
 Pessimistic: acquire row lock with SELECT ... FOR UPDATE before making decision, and hold it through transaction.
 
+<br>
+
 6. What is a database deadlock? How can it be resolved?
 
 A holds a lock on row 1 and waits for row 2 while B holds row 2 and waits for row 1. The database typically aborts one transaction to break the cycle. Retry the aborted transaction and acquire locks in a consistent order to reduce deadlocks.
+
+<br>
 
 
 7. What is row-level locking vs. table-level locking?
 
 Row-level locking protects individual rows, so transactions can often work on different rows concurrently. Table-level locking covers the whole table and can block operations on unrelated rows, depending on the lock mode.
 
+<br>
+
 
 8. What is a Write-Ahead Log (WAL)?
 
 The database writes records of changes to durable log storage before writing the corresponding changed data pages to disk. This lets it recover changes from the log if it crashes before those pages are written.
 
+<br>
 
 9. How does a database recover after a crash?
 
 The database starts at a recovery position recorded by a checkpoint and replays log records to restore changes. Depending on the engine, it undoes incomplete transactions or keeps their changes invisible.
 
+<br>
 
 10. What is the difference between commit and rollback?
 
 `COMMIT` completes the transaction and makes its changes available according to isolation rules. `ROLLBACK` aborts the transaction and discards its transactional changes.
 
+<br>
 
 11. What is a database checkpoint?
 
 A checkpoint records a recovery starting point and coordinates writing dirty pages to disk. It limits how much log the database needs to replay after a crash.
 
+<br>
 
 12. How would you ensure consistency across multiple database operations?
 

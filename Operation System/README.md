@@ -1,14 +1,3 @@
-# Operating Systems Interview Notes
-
-For each question, explain what the application sees, what the kernel does, and one practical example or tradeoff. The commands and platform-specific examples use Linux.
-
-<br>
-
-## Contents
-
-[OS fundamentals](#os-fundamentals) · [Processes and scheduling](#processes-and-scheduling) · [Concurrency and synchronization](#concurrency-and-synchronization) · [Virtual memory](#virtual-memory) · [Filesystems and storage](#filesystems-and-storage) · [I/O and IPC](#io-and-ipc) · [Linux troubleshooting](#linux-troubleshooting) · [Mock interview](#mock-interview)
-
-<br>
 
 ## OS fundamentals
 
@@ -110,7 +99,7 @@ Deadlock occurs when participants wait indefinitely for resources held by one an
 
 ### 1. What is virtual memory, and what does the TLB cache?
 
-A process uses virtual addresses. Page tables map virtual pages to physical frames and store permissions. The hardware memory management unit translates addresses, and the translation lookaside buffer (TLB) caches recent translations. A TLB miss can trigger a page-table lookup even when the page is already resident. Virtual memory enables isolation, controlled sharing, and demand paging. [Linux kernel memory concepts](https://docs.kernel.org/admin-guide/mm/concepts.html)
+A process uses virtual addresses. Page tables map virtual pages to physical frames and store permissions. The hardware memory management unit translates addresses, and the translation lookaside buffer (TLB) caches recent translations. A TLB miss can trigger a page-table lookup even when the page is already resident. Virtual memory enables isolation, controlled sharing, and demand paging. 
 
 **Worked example.** With 4 KiB pages, the low 12 bits are the offset. Virtual address `0x1234` is on virtual page `0x1` at offset `0x234`. If that page maps to physical frame `0xA`, the resulting physical address is `0xA234`.
 
@@ -118,8 +107,7 @@ A process uses virtual addresses. Page tables map virtual pages to physical fram
 
 ### 2. What happens on a page fault?
 
-An access that cannot proceed under the current mapping traps into the kernel. If the access is valid, the kernel can allocate a page, resolve a copy-on-write mapping, or load data and retry the instruction. An invalid access can raise a signal such as `SIGSEGV`. On Linux, a minor fault is resolved without the I/O associated with bringing the page in, while a major fault requires I/O. [Linux kernel memory concepts](https://docs.kernel.org/admin-guide/mm/concepts.html)
-
+An access that cannot proceed under the current mapping traps into the kernel. If the access is valid, the kernel can allocate a page, resolve a copy-on-write mapping, or load data and retry the instruction. An invalid access can raise a signal such as `SIGSEGV`. On Linux, a minor fault is resolved without the I/O associated with bringing the page in, while a major fault requires I/O.
 <br>
 
 ### 3. Stack vs. heap
@@ -130,14 +118,13 @@ Each thread has a stack for call frames and automatic storage. Deep recursion or
 
 ### 4. What is copy-on-write?
 
-Two mappings can initially share physical pages. When a process writes a private copy-on-write page, the kernel creates a private copy for that writer. This helps after `fork()`, especially when the child soon calls `exec` and discards the inherited mappings. [Linux fork manual](https://man7.org/linux/man-pages/man2/fork.2.html)
+Two mappings can initially share physical pages. When a process writes a private copy-on-write page, the kernel creates a private copy for that writer. This helps after `fork()`, especially when the child soon calls `exec` and discards the inherited mappings.
 
 <br>
 
 ### 5. How do page replacement, swap, and thrashing relate?
 
-Under memory pressure, the kernel may reclaim clean file-backed pages and reload them later. Anonymous pages can be moved to swap if available. Textbook algorithms include FIFO, least recently used, and Clock, which approximates recency. If active working sets repeatedly exceed available memory, repeated reclaim and faults can dominate execution. This is **thrashing**. If memory cannot be reclaimed sufficiently, Linux may invoke an OOM killer. [Linux kernel memory concepts](https://docs.kernel.org/admin-guide/mm/concepts.html)
-
+Under memory pressure, the kernel may reclaim clean file-backed pages and reload them later. Anonymous pages can be moved to swap if available. Textbook algorithms include FIFO, least recently used, and Clock, which approximates recency. If active working sets repeatedly exceed available memory, repeated reclaim and faults can dominate execution. This is **thrashing**. If memory cannot be reclaimed sufficiently, Linux may invoke an OOM killer. 
 <br>
 
 ### 6. What are internal and external fragmentation?
@@ -168,8 +155,7 @@ A successful buffered `write()` can leave data in the kernel's page cache. `fsyn
 
 ### 4. What do filesystem journaling and the page cache do?
 
-A journaling filesystem records information needed to recover filesystem updates after a crash. The exact coverage depends on the filesystem and mode. The page cache holds file data in RAM to avoid repeated storage access and can hold dirty pages until writeback. Journaling and caching serve different purposes. For database transaction recovery, see the WAL notes. [Database study notes](../Databases/README.md)
-
+A journaling filesystem records information needed to recover filesystem updates after a crash. The exact coverage depends on the filesystem and mode. The page cache holds file data in RAM to avoid repeated storage access and can hold dirty pages until writeback. Journaling and caching serve different purposes. For database transaction recovery, see the WAL notes.
 <br>
 
 ## I/O and IPC
@@ -182,7 +168,7 @@ In **blocking I/O**, a call can wait until it can make progress. In **non-blocki
 
 ### 2. How do select, poll, and epoll handle many sockets?
 
-`select` and `poll` receive a set of descriptors to check on each call. Linux `epoll` maintains a registered interest set and reports ready events, which can help when many sockets are idle. Level-triggered notification remains available while the descriptor is ready. With edge-triggered notification, use non-blocking descriptors and drain available data until `EAGAIN` so unread data is not left waiting for an event that may never come. [Linux epoll manual](https://man7.org/linux/man-pages/man7/epoll.7.html)
+`select` and `poll` receive a set of descriptors to check on each call. Linux `epoll` maintains a registered interest set and reports ready events, which can help when many sockets are idle. Level-triggered notification remains available while the descriptor is ready. With edge-triggered notification, use non-blocking descriptors and drain available data until `EAGAIN` so unread data is not left waiting for an event that may never come.
 
 <br>
 
@@ -214,7 +200,7 @@ An anonymous **pipe** is a byte stream commonly used between related processes. 
 
 ### 2. Why can a container be OOM-killed while the host has free RAM?
 
-A memory cgroup can enforce a limit on the workload independently of the host's total RAM. Check the container's termination reason, usage, and limit. Namespaces isolate views of resources such as processes and networking, while cgroups account for and constrain resources such as CPU and memory. [Cloud study notes](../Cloud/README.md)
+A memory cgroup can enforce a limit on the workload independently of the host's total RAM. Check the container's termination reason, usage, and limit. Namespaces isolate views of resources such as processes and networking, while cgroups account for and constrain resources such as CPU and memory.
 
 <br>
 

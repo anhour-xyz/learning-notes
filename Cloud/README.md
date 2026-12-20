@@ -1,187 +1,174 @@
-## Cloud fundamentals
+## Cloud Fundamentals
+### Service models
 
-- **IaaS, PaaS, and SaaS.** With infrastructure as a service, you manage much of the software stack on rented infrastructure. With a managed application platform, the provider runs more of the runtime and infrastructure. With SaaS, users consume a finished application. Ask who patches the OS, backs up data, and maintains the application.
+Suppose a team needs a way to share notes. The service model determines how much of the software stack the team manages.
 
-<br>
-
-- **Regions and availability zones.** A region is a geographic area. Availability zones are separate failure domains inside a region. Multiple zones help with a zonal outage. A regional outage requires a regional recovery strategy.
-
-<br>
-
-- **Vertical and horizontal scaling.** Vertical scaling makes one machine larger. Horizontal scaling adds replicas. Stateless application replicas are easier to scale horizontally because any healthy replica can handle a request. Test for shared bottlenecks such as database connections.
-
-<br>
-
-- **Storage models.** Block storage provides disk-like volumes, file storage exposes a shared filesystem, and object storage provides API access to whole objects by key. Choose based on access patterns, latency, and sharing requirements.
+| Model | Provider manages | You manage | Example |
+| --- | --- | --- | --- |
+| Infrastructure as a Service (IaaS) | Hardware, networking infrastructure, and virtualization | Guest OS, patches, runtime, application, and data | Rent a virtual machine, install Linux, and run a notes app |
+| Platform as a Service (PaaS) | Infrastructure, OS, and application runtime | Application code, dependencies, configuration, and data | Deploy the notes app from a Git repository |
+| Software as a Service (SaaS) | The complete application and underlying platform | Users, sharing settings, and content | Create a shared notebook in a hosted app |
 
 <br>
 
-- **Network path.** DNS resolves a name. A client connects to a destination address and port, negotiates TLS for HTTPS, and sends a request. A load balancer routes it to a healthy target. A route determines where traffic goes, and firewall rules determine whether it is allowed. [Network study notes](../Network/README.md)
+
+### Building blocks of a web application
+
+
+- **Networking** connects resources. DNS resolves the app's domain name, and the load balancer routes requests to healthy instances. A virtual network lets the app reach the database over private addresses.
+- **Compute** runs application code. A virtual machine has its own guest OS. Containers share the host kernel. Serverless functions run in response to events while the provider manages the servers.
+- **Databases** store records you need to query or update, such as all notes belonging to a user.
+- **Storage** comes in several forms. Object storage holds files under unique keys, block storage provides disks for machines, and file storage provides shared directories.
+
+<br>
+
+### Scaling and availability
+
+| Concept | Example |
+| --- | --- |
+| Vertical scaling (scale up) | Give one app instance more CPU and memory |
+| Horizontal scaling (scale out) | Add more app instances behind the load balancer |
+| Elasticity | Automatically add instances during a traffic spike and remove them when demand falls |
+| High availability | Run instances in separate availability zones so the app can keep serving requests if one zone fails |
+
+A **region** is a geographic area. An **availability zone** is an isolated group of one or more data centers within a region.
+
+<br>
 
 ## Linux
 
-### Processes, files, and permissions
-
-| Concept | What to understand | Practice commands |
-| --- | --- | --- |
-| Processes | A process has a PID, parent PID, environment, and exit status. SIGTERM requests graceful shutdown. SIGKILL stops the process immediately. | `ps -ef`, `top`, `kill -TERM PID` |
-| Services | On a systemd host, service units define how daemons start, stop, and restart. The journal records service events. | `systemctl status SERVICE`, `journalctl -u SERVICE -n 50` |
-| Permissions | User, group, and others each have read, write, and execute bits. Directory execute permission allows traversal. | `id`, `ls -l`, `chmod 640 FILE` |
-| Filesystems | A mount attaches a filesystem to a directory. A disk can run out of space or inodes. | `lsblk`, `df -h`, `df -i`, `du -sh DIRECTORY` |
-| Memory and CPU | High load can reflect CPU contention or I/O waits. Use several signals before deciding what to scale. | `uptime`, `free -h`, `vmstat 1 5` |
-| Networking | A listening socket has a local address and port. A process bound to loopback is reachable only from its own network namespace. | `ip addr`, `ip route`, `ss -ltn`, `getent hosts HOST` |
-
-
-<br>
-
-## Bash and shell
-
-
-Example health check with an optional URL argument:
+### Navigation and files
 
 ```bash
-#!/usr/bin/env bash
-set -u
-
-url="${1:-http://127.0.0.1:8080/}"
-if curl --fail --silent --show-error --max-time 5 --output /dev/null "$url"; then
-    printf 'Healthy: %s\n' "$url"
-else
-    printf 'Health check failed: %s\n' "$url" >&2
-    exit 1
-fi
+pwd                         # Print the current directory
+ls                          # List visible entries
+cd ..                       # Go up one directory
+cd                          # Return home
 ```
+
+### Users and permissions
+
+```bash
+whoami                      # Current effective user
+id                          # User and group IDs
+ls -l                       # Inspect permissions and ownership
+chmod 640 logs/app.log      # Owner can read and write, group can read
+```
+
+### Networking and SSH
+
+```bash
+hostname -I                 # Show host IP addresses
+curl -i http://127.0.0.1:8080/  # Show HTTP response headers and body
+ssh mushr@10.18.4.83        # Open a remote shell
+exit                        # Leave the remote shell
+```
+
+### Storage and memory
+
+```bash
+free                        # Physical memory and swap usage
+```
+
+### Processes and services
+
+```bash
+ps aux                      # Snapshot of processes across users
+top                         # Live CPU and memory usage, q to quit
+kill -TERM 1234             # Request a graceful shutdown
+```
+
+### Editing files
+
+| Command | Edit | Save and exit |
+| --- | --- | --- | --- |
+| `nano notes.txt` | Start typing | Ctrl+O, Enter, Ctrl+X |
+| `vim notes.txt` | Press i to insert text | Esc, then `:wq`, Enter | 
 
 <br>
 
 ## Docker
 
-### Image, Container
-
-### Commands
-
-```
-docker ps
-
-docker run [imageName]
-
-docker start [containerName]
-
-docker stop [containerName]
-
-docker kill [containerName]
-
-docker rm [containerName]
-
-docker compose up -d
-
-```
-
-**Docker Compose File Example**
-
-```
-services:
-    redis: 
-        images: "redis:alpine"
-        ports:
-            -6379
+```bash
+docker ps                       
+docker build -t image_name .  # build dockerfile image at current folder
+docker images
+docker run image_name 
+docker pull user_name/image_name
+docker compose up             # docker-compose.yaml
 ```
 
 <br>
 
 ## Kubernetes
 
-### Reconcilation Loop
-
-Controllers continuously observe the cluster's actual state and compare with desired state, and do selh-healing.
-
 ### Control Plane
 
-1. API Server: hangle all REST API Requests, authentication and validation
+Controller Manager: Manage and monitor K8s objects status, make response to monitor information.
 
-2. ETCD: Key-Value database that acts as a single source of all cluster state and configuration.
+<br>
 
-3. Scheduler: Watch new created pods and assign them to Worker Node base on availability.
+Scheduler: Monitor the pods usage information, make schedule to balance the workload.
 
-4. Controller Manager: Run control loops, Node controller, deployment controller to enforce the desired state.
+<br>
 
-### Node
+ETCD: Key-Value pair store the K8s objects data information, controller manager get information from etcd.
 
-A single virtual machine that provides the computing poer needed to run the containeried applications.
+<br>
 
-### Worker Node
+API_Server: API port handle user request, able to manage and edit the K8s.
 
-1. Kubelet: Agent running on node communicate with API Server and ensure container in Pod are healthy.
+<br>
 
-2. Kube-proxy: Manage network rules on nodes to route traffic from Sevices to correct Pods
+### Worker Nodes
 
-### Pods
+Kubelet: Recieve information from api-server and make changes to the pods, manage the pods.
 
-The smallest deployable unit in Kubernetes, wrapped the containers and share the same network IP, port space, and storage volumns.
+<br>
+
+Pod: Smallest deployable unit, can run many containers with shared environment.
+
+<br>
+
+K-Proxy: Balance the network service in pods.
+
+<br>
+
+
+### Commands
+
+```bash
+kubectl get nodes
+kubectl get pods          
+kubectl get deployment    # Manage ReplicaSet
+kubectl apply -f nginx-deployment.yaml
+```
+
+<br>
+
+### Environment File
 
 ```
-vim pod.yaml
-
-apiVersion: v1
-kind: Pod
+api-version: apps/v1
+kind: Deployment
 metadata:
-    name: nginx
+    name: ngix-deployment
 spec:
-    containers:
-    -   name: nginx
-        image: nginx
-        ports:
-            - containerPort: 60
+    replicas:1
+    template:
+        metadata:
+            labels:
+                app:nginx
+        spec:
+        containers:
+            - name: nginx:
+              image: nginx：1.25
+              ports:
+                - containerPort: 80
 ```
 
-```
-kubectl apply -f pod.yaml
-```
-
-```
-kubectl get pods
-```
-
-### ReplicaSet
-
-Ensure specified number of identical Pod replicas are running at all times, replacing any that crash or get deleted.
 
 
-<br>
 
 
-## AWS
 
-### Services and selection
-
-| Need | Service | When to choose it |
-| --- | --- | --- |
-| Virtual machine | EC2 | You need OS control or software that runs directly on a server. |
-| Managed containers | ECS or EKS | Choose ECS for AWS-native orchestration or EKS when you need the Kubernetes API and ecosystem. AWS Fargate can supply managed compute for supported ECS or EKS workloads. |
-| Event-driven functions | Lambda | You want AWS to run functions triggered by events and your workload fits the runtime and execution limits. |
-| Image registry | ECR | Store and distribute container images to workloads. |
-| Object, block, or file storage | S3, EBS, or EFS | Use objects for assets and backups, block volumes for disk-like access, and file storage for shared filesystem access. |
-| Relational or key-based data | RDS or DynamoDB | Choose a relational engine for SQL and relational constraints, or design DynamoDB keys around known access patterns. |
-| HTTP routing and DNS | ALB and Route 53 | Route HTTP requests to target groups with ALB, and publish DNS records with Route 53. |
-| Asynchronous work | SQS, SNS, or EventBridge | Queue jobs with SQS, fan out notifications with SNS, or match and route events with EventBridge. |
-| Monitoring and API activity | CloudWatch and CloudTrail | Use CloudWatch for metrics, logs, and alarms. Use CloudTrail to investigate AWS API activity. |
-
-<br>
-
-### VPC networking
-
-A VPC is a logical network. A subnet belongs to one availability zone. Its associated route table determines where traffic goes.
-
-- A public IPv4 subnet has a route to an internet gateway. Direct IPv4 internet access also requires a public IPv4 address or equivalent public endpoint and rules that allow the traffic.
-- A private subnet can use a public NAT gateway for outbound IPv4 internet access. A VPC endpoint can provide private access to supported services.
-- Security groups apply to supported resources and are stateful. Network ACLs apply at the subnet boundary and are stateless, so both directions need matching rules.
-- A common design puts an internet-facing ALB in public subnets, application tasks in private subnets, and RDS in private database subnets. Allow application ingress from the ALB security group and database ingress from the application security group.
-
-<br>
-
-### Identity, data protection, and cost
-
-- **IAM.** A policy defines allowed or denied actions and resources. A role can provide temporary credentials to a workload. An EC2 instance or ECS task can use a role to read a specific S3 bucket without embedding an access key.
-- **Shared responsibility.** AWS protects its cloud infrastructure. Customers configure access, protect data, and manage application security. OS patching falls to the customer on EC2 and changes with the service model. [AWS shared responsibility overview](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/security-and-compliance.html)
-- **Protection and recovery.** Use least privilege, keep secrets in a managed secret store, and use encryption in transit and at rest where needed. Test restores. **RPO** is the maximum acceptable data loss measured in time. **RTO** is the target time to restore service.
-- **Cost.** Estimate compute, storage, requests, network egress, and resources such as load balancers and NAT gateways. Use budgets and tags to track spending. Budget alerts are notifications rather than automatic spending caps.

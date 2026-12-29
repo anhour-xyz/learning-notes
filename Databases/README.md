@@ -38,7 +38,8 @@ Normalization organizes the data to reduce redundancy and prevent insertion, upd
 
 1NF: Each field contains atomic value, no repeating groups.
 2NF: The table is in 1NF, and every non-key column depends on the entire primary key—not just part of a composite primary key.
-3NF: The table is in 2NF, and non-key columns do not depend on other non-key columns. If `order_id` determines `customer_id` and `customer_id` determines `customer_name`, store the name in `Customers`.
+
+<br>
 
 6. What is denormalization? When would you use it?
 
@@ -132,7 +133,6 @@ Use `EXPLAIN ANALYZE` when it is safe to run the query. Compare estimated and ac
 The app runs one query to fetch N orders, then one more query per order to fetch its items. For 100 orders, that is 101 queries. Use a join or fetch items for all order IDs in one batch.
 
 <br>
-
 
 19. What is the difference between OLTP and OLAP?
 

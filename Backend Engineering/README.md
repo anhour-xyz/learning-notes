@@ -1,4 +1,40 @@
-## API Design
+## System Design
+
+### Structure
+
+1. Monolithic vs Microservices
+
+| Aspect | Monolithic | Microservices |
+|---|---|---|
+| Structure | One application | Independent services |
+| Deployment | Deploy together | Deploy separately |
+| Scaling | Scale the whole app | Scale each service |
+| Development | Simple initially | Distributed complexity |
+| Data | Usually shared database | Each service owns data |
+| Failure | One failure may affect all | Failure can be isolated |
+| Communication | Function calls | REST, gRPC, or queues |
+| Best for | Teams that can release features together | Teams that need to deploy or scale services independently |
+
+
+2. Event-Driven Architecture (Publish & Subscribe)
+
+An **event** records something that happened, such as `OrderPlaced`. A **publisher** sends the event to a topic. A **message broker** delivers a copy to each matching subscription, so several **subscribers** can react independently.
+
+```text
+Order service ──► OrderPlaced topic ──┬──► Inventory service     → Reserve stock
+                                     ├──► Notification service  → Notify the seller
+                                     └──► Analytics service     → Update sales totals
+```
+
+**Pub/sub vs. a work queue.** Each subscription gets its own copy of the event. Within the notification subscription, several workers can share a queue so one worker handles each email job at a time.
+
+<br>
+
+3. Message Queue
+
+
+
+### API Design
 
 1. REST API
 
@@ -18,36 +54,7 @@
 
 <br>
 
-
-
-## Architecture
-
-1. Monolithic vs Microservices
-
-| Aspect | Monolithic | Microservices |
-|---|---|---|
-| Structure | One application | Independent services |
-| Deployment | Deploy together | Deploy separately |
-| Scaling | Scale the whole app | Scale each service |
-| Development | Simple initially | Distributed complexity |
-| Data | Usually shared database | Each service owns data |
-| Failure | One failure may affect all | Failure can be isolated |
-| Communication | Function calls | REST, gRPC, or queues |
-| Best for | Small apps and teams | Large, complex systems |
-
-<br>
-
-
-2. Synchronous vs asynchronous communication
-
-A synchronous call waits for a response, which works for a checkout request that needs an immediate result. An asynchronous queue lets the request return while a worker sends the receipt later. With at-least-once delivery, make the consumer idempotent because a message can be delivered twice. In a microservice design, also explain timeouts, retries, and what happens when a dependency is unavailable.
-
-<br>
-
-3. **How do you scale an API horizontally?** Run multiple instances behind a load balancer. Store shared state such as sessions outside the instance so requests can go to any healthy replica. Check whether the database or a downstream service becomes the bottleneck as traffic grows.
-
-<br>
-
+## Rate Limit
 
 ## Security
 
@@ -92,6 +99,7 @@ A synchronous call waits for a response, which works for a checkout request that
 
 
 <br>
+
 
 ## Testing
 

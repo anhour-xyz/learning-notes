@@ -86,14 +86,6 @@ ps aux                      # Snapshot of processes across users
 top                         # Live CPU and memory usage, q to quit
 kill -TERM 1234             # Request a graceful shutdown
 ```
-
-### Editing files
-
-| Command | Edit | Save and exit |
-| --- | --- | --- | --- |
-| `nano notes.txt` | Start typing | Ctrl+O, Enter, Ctrl+X |
-| `vim notes.txt` | Press i to insert text | Esc, then `:wq`, Enter | 
-
 <br>
 
 ## Docker
